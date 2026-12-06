@@ -37,12 +37,15 @@ export class ChatController {
 
     const rawBody = (req as any).rawBody;
     if (rawBody) {
-      const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
+      const bodyBuf = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(rawBody);
+      const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(bodyBuf).digest('hex');
       if (signature !== expected) {
-        const bodyStr = rawBody.toString().slice(0, 200);
-        const bodyObj = JSON.parse(rawBody.toString());
+        const reparsed = JSON.stringify(JSON.parse(bodyBuf.toString('utf8')));
+        const expectedFromReparsed = 'sha256=' + crypto.createHmac('sha256', appSecret).update(reparsed).digest('hex');
         this.logger.warn(
-          `Webhook invalid signature on ${req.path} | object: ${bodyObj?.object} | sig[0:20]: ${signature.slice(0, 20)} | exp[0:20]: ${expected.slice(0, 20)} | body preview: ${bodyStr}`,
+          `Sig mismatch on ${req.path} | rawBody isBuffer: ${Buffer.isBuffer(rawBody)} len: ${bodyBuf.length} | ` +
+          `reparsed len: ${reparsed.length} | reparsed matches sig: ${signature === expectedFromReparsed} | ` +
+          `secret len: ${appSecret.length}`,
         );
         throw new ForbiddenException('Invalid signature');
       }
