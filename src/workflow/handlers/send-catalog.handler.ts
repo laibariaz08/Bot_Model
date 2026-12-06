@@ -89,13 +89,15 @@ export class SendCatalogHandler implements NodeHandler {
         return { status: 'CONTINUE', outputHandle: '__default', output: { skipped: 'no product sections' } };
       }
 
+      const header = config.header ? this.variables.resolveText(config.header, resolveCtx) : undefined;
+
       const result = await ctx.channel.sendProductListMessage(
         ctx.customerPhone,
         body,
         catalogId,
         sections,
         ctx.credentials,
-        undefined,
+        header,
         footer,
       );
 

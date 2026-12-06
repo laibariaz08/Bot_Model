@@ -341,9 +341,7 @@ export class WhatsAppChannelAdapter implements ChannelAdapter {
         },
       };
 
-      if (header) {
-        interactive.header = { type: 'text', text: header };
-      }
+      interactive.header = { type: 'text', text: header || body.slice(0, 60) };
 
       if (footer) {
         interactive.footer = { text: footer.slice(0, 60) };
