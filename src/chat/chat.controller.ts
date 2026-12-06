@@ -25,8 +25,11 @@ export class ChatController {
     private prisma: PrismaService,
   ) {}
 
-  private verifySignature(req: express.Request) {
-    const appSecret = process.env.META_APP_SECRET;
+  private verifySignature(req: express.Request, channel?: 'instagram') {
+    const appSecret =
+      channel === 'instagram'
+        ? (process.env.INSTAGRAM_APP_SECRET || process.env.META_APP_SECRET)
+        : process.env.META_APP_SECRET;
     if (!appSecret) return;
 
     const signature = req.headers['x-hub-signature-256'] as string;
@@ -37,16 +40,9 @@ export class ChatController {
 
     const rawBody = (req as any).rawBody;
     if (rawBody) {
-      const bodyBuf = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(rawBody);
-      const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(bodyBuf).digest('hex');
+      const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
       if (signature !== expected) {
-        const reparsed = JSON.stringify(JSON.parse(bodyBuf.toString('utf8')));
-        const expectedFromReparsed = 'sha256=' + crypto.createHmac('sha256', appSecret).update(reparsed).digest('hex');
-        this.logger.warn(
-          `Sig mismatch on ${req.path} | rawBody isBuffer: ${Buffer.isBuffer(rawBody)} len: ${bodyBuf.length} | ` +
-          `reparsed len: ${reparsed.length} | reparsed matches sig: ${signature === expectedFromReparsed} | ` +
-          `secret len: ${appSecret.length}`,
-        );
+        this.logger.warn(`Webhook rejected: invalid signature on ${req.path}`);
         throw new ForbiddenException('Invalid signature');
       }
     }
@@ -85,7 +81,7 @@ export class ChatController {
 
   @Post('instagram-webhook')
   async handleInstagramWebhook(@Body() body: any, @Req() req: express.Request) {
-    this.verifySignature(req);
+    this.verifySignature(req, 'instagram');
     this.logger.log('Instagram webhook received');
 
     let trackedMessageId: string | undefined;
