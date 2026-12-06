@@ -39,7 +39,11 @@ export class ChatController {
     if (rawBody) {
       const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
       if (signature !== expected) {
-        this.logger.warn('Webhook rejected: invalid signature');
+        const bodyStr = rawBody.toString().slice(0, 200);
+        const bodyObj = JSON.parse(rawBody.toString());
+        this.logger.warn(
+          `Webhook invalid signature on ${req.path} | object: ${bodyObj?.object} | sig[0:20]: ${signature.slice(0, 20)} | exp[0:20]: ${expected.slice(0, 20)} | body preview: ${bodyStr}`,
+        );
         throw new ForbiddenException('Invalid signature');
       }
     }
