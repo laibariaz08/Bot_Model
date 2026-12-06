@@ -30,6 +30,11 @@ export class InstagramService {
       const recipientId = messagingEvent.recipient?.id; // This is the Instagram page/account ID
       const timestamp = messagingEvent.timestamp;
 
+      // Ignore echo messages (sent by the page itself)
+      if (messagingEvent.message?.is_echo || senderId === entry.id) {
+        return null;
+      }
+
       // Regular text message
       if (messagingEvent.message) {
         const msg = messagingEvent.message;
