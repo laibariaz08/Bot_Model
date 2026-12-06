@@ -25,6 +25,11 @@ export class MessengerService {
       const recipientId = messagingEvent.recipient?.id;
       const timestamp = messagingEvent.timestamp;
 
+      // Ignore echo messages (sent by the page itself)
+      if (messagingEvent.message?.is_echo || senderId === entry.id) {
+        return null;
+      }
+
       if (messagingEvent.message) {
         const msg = messagingEvent.message;
 
