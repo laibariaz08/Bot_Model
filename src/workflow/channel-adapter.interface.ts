@@ -102,4 +102,14 @@ export interface ChannelAdapter {
     credentials: BusinessCredentials,
     footer?: string,
   ): Promise<SendResult>;
+
+  sendFlowMessage(
+    to: string,
+    flowId: string,
+    flowName: string,
+    body: string,
+    credentials: BusinessCredentials,
+    footer?: string,
+    flowCta?: string,
+  ): Promise<SendResult>;
 }

@@ -172,6 +172,10 @@ export class MessengerChannelAdapter implements ChannelAdapter {
     return { success: false, error: 'Single product messages are not supported on Messenger' };
   }
 
+  async sendFlowMessage(): Promise<SendResult> {
+    return { success: false, error: 'Flow messages are not supported on Messenger' };
+  }
+
   private handleError(method: string, error: any): SendResult {
     const msg = error instanceof Error ? error.message : 'Unknown error';
     this.logger.error(`${method} failed: ${msg}`);

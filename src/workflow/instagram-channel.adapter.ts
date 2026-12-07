@@ -193,6 +193,10 @@ export class InstagramChannelAdapter implements ChannelAdapter {
     return { success: false, error: 'Single product messages are not supported on Instagram' };
   }
 
+  async sendFlowMessage(): Promise<SendResult> {
+    return { success: false, error: 'Flow messages are not supported on Instagram' };
+  }
+
   // ─── Helpers ───────────────────────────────────────────
 
   private handleError(method: string, error: any): SendResult {

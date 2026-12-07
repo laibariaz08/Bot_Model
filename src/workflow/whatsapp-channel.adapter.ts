@@ -413,6 +413,57 @@ export class WhatsAppChannelAdapter implements ChannelAdapter {
     }
   }
 
+  // ─── Flow Message ──────────────────────────────────────
+
+  async sendFlowMessage(
+    to: string,
+    flowId: string,
+    flowName: string,
+    body: string,
+    credentials: BusinessCredentials,
+    footer?: string,
+    flowCta?: string,
+  ): Promise<SendResult> {
+    try {
+      const interactive: any = {
+        type: 'flow',
+        body: { text: body },
+        action: {
+          name: 'flow',
+          parameters: {
+            flow_id: flowId,
+            flow_message_version: '3',
+            flow_action: 'navigate',
+            flow_cta: flowCta || 'Open',
+          },
+        },
+      };
+
+      if (footer) {
+        interactive.footer = { text: footer.slice(0, 60) };
+      }
+
+      const response = await axios.post(
+        `${this.baseURL}/${credentials.phoneNumberId}/messages`,
+        {
+          messaging_product: 'whatsapp',
+          recipient_type: 'individual',
+          to,
+          type: 'interactive',
+          interactive,
+        },
+        { headers: { Authorization: `Bearer ${credentials.accessToken}` } },
+      );
+
+      const messageId = response.data?.messages?.[0]?.id;
+      this.logger.log(`Flow message sent to ${to}: ${messageId}`);
+      await this.saveOutgoingMessage(body, 'interactive_flow', { flowId, flowName }, messageId);
+      return { success: true, messageId };
+    } catch (error) {
+      return this.handleError('sendFlowMessage', error);
+    }
+  }
+
   // ─── Helpers ───────────────────────────────────────────
 
   private handleError(method: string, error: any): SendResult {
