@@ -54,6 +54,7 @@ import {
     SendListHandler,
     SendMediaHandler,
     SendCatalogHandler,
+    SendFlowHandler,
     AskQuestionHandler,
     ConditionHandler,
     AiResponseHandler,
